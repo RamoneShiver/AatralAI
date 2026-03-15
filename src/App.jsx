@@ -3,7 +3,7 @@ import ZenWelcome from './components/ZenWelcome';
 import UnifiedCheckin from './components/UnifiedCheckin';
 import UnifiedResults from './components/UnifiedResults';
 import BackgroundMontage from './components/BackgroundMontage';
-import { calculateAatralScore, analyzeStateAndPropensity, getSmartSuggestions, generatePlans } from './logic/coreLogic';
+import { generatePersonalSynthesis } from './logic/synthesisEngine';
 
 function App() {
   const [phase, setPhase] = useState('ZEN'); // ZEN, CHECKIN, RESULTS
@@ -53,13 +53,8 @@ function App() {
 
   const handleCompleteCheckin = (data) => {
     const { core, thoughtDump, secondary } = data;
-    
-    const score = calculateAatralScore(core);
-    const analysis = analyzeStateAndPropensity(score, thoughtDump, secondary);
-    const suggestions = getSmartSuggestions(analysis.state, secondary);
-    const plans = generatePlans(suggestions, secondary);
-
-    setResultsData({ score, analysis, suggestions, plans });
+    const synthesis = generatePersonalSynthesis(core, thoughtDump, secondary);
+    setResultsData(synthesis);
     setPhase('RESULTS');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
