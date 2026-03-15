@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  ChevronRight, Activity, Smile, Brain, 
-  Users, MessageSquare, Moon, Zap, 
-  AlertTriangle, Salad, Briefcase
+  Heart, Sparkles, Moon, Activity, 
+  Coffee, Users, BrainCircuit
 } from 'lucide-react';
 
 const WORKOUT_TYPES = ['Yoga', 'Cardio', 'Weights', 'Rest'];
-const DIET_TYPES = ['Balanced', 'High Protein', 'Keto', 'Vegan', 'Fast Food'];
-const SOCIAL_TYPES = ['In Person', 'Video Call', 'Audio', 'Text', 'None'];
+const DIET_TYPES = ['Nourishing', 'Heavy', 'Light', 'Fast Food'];
 
 export default function UnifiedCheckin({ onComplete }) {
   // --- STATE ---
@@ -19,17 +17,13 @@ export default function UnifiedCheckin({ onComplete }) {
     workHours: 8,
     workout: { type: 'Rest', duration: 0 },
     painLevel: { score: 1 },
-    diet: { type: 'Balanced' },
+    diet: { type: 'Nourishing' },
     social: [],
     moodKeywords: [],
     triggers: [],
     support: []
   });
 
-  const [triggerInput, setTriggerInput] = useState('');
-  const [supportInput, setSupportInput] = useState('');
-
-  // --- HANDLers ---
   const handleComplete = (e) => {
     e.preventDefault();
     onComplete({ core, thoughtDump, secondary });
@@ -40,160 +34,154 @@ export default function UnifiedCheckin({ onComplete }) {
 
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
-      className="w-full max-w-4xl mx-auto"
+      className="w-full max-w-6xl mx-auto"
     >
-      <form onSubmit={handleComplete} className="space-y-8">
+      <form onSubmit={handleComplete} className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
         
-        {/* Intro Text */}
-        <div className="text-center mb-12">
-           <h2 className="text-4xl font-light text-white drop-shadow-lg mb-2">How is your energy today?</h2>
-           <p className="text-white/60 text-lg font-light">Take a deep breath and gently sync your state.</p>
-        </div>
+        {/* ---> LEFT COLUMN (Span 8) <--- */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+            
+            {/* The Safe Space Card */}
+            <div className="bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-pink-100 mix-blend-multiply rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity" />
+                
+                <h2 className="text-3xl md:text-4xl font-semibold text-slate-800 tracking-tight mb-2">
+                  Good morning, dear.
+                </h2>
+                <p className="text-slate-500 text-lg mb-8 font-medium">
+                  I'm so glad you're here. Let's take a gentle moment together. Pour your heart out—I'm listening just to you.
+                </p>
 
-        {/* CONTAINER: Glassmorphic Panel */}
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl rounded-[2rem] p-6 md:p-10 text-white space-y-12">
-           
-           {/* Section 1: Core State */}
-           <section>
-              <h3 className="text-xl font-medium mb-6 flex items-center text-white/90">
-                <Brain className="mr-3 w-5 h-5 opacity-70" /> Core Frequencies
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="relative">
+                  <textarea 
+                     rows="5"
+                     placeholder="How are you really feeling today? There are no wrong answers..."
+                     value={thoughtDump}
+                     onChange={(e) => setThoughtDump(e.target.value)}
+                     className="w-full bg-white/50 border border-slate-200/50 rounded-[1.5rem] p-6 text-slate-700 placeholder-slate-400 focus:ring-4 focus:ring-pink-100 focus:border-pink-200 focus:bg-white outline-none resize-none transition-all shadow-sm text-lg"
+                  />
+                  <div className="absolute bottom-4 right-4 flex items-center text-pink-400 opacity-60">
+                     <Heart className="w-5 h-5 mr-2" />
+                     <span className="text-sm font-semibold">Safe Space</span>
+                  </div>
+                </div>
+            </div>
+
+            {/* Core Resonance Sliders */}
+            <div className="bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] p-8 md:p-12">
+               <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-2xl font-semibold text-slate-800 flex items-center">
+                    <Sparkles className="mr-3 w-6 h-6 text-amber-400" /> Inner Harmony
+                  </h3>
+                  <span className="text-sm font-medium text-slate-400">Slide to adjust</span>
+               </div>
+               
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
                  {[
-                   { label: 'Mood', key: 'mood', icon: Smile, colors: 'accent-pink-500' },
-                   { label: 'Physical Energy', key: 'physical', icon: Zap, colors: 'accent-orange-500' },
-                   { label: 'Emotional Balance', key: 'emotional', icon: Activity, colors: 'accent-emerald-500' },
-                   { label: 'Social Connection', key: 'social', icon: Users, colors: 'accent-cyan-500' },
+                   { label: 'Overall Mood', key: 'mood', color: 'accent-pink-500', bg: 'bg-pink-100' },
+                   { label: 'Physical Energy', key: 'physical', color: 'accent-orange-500', bg: 'bg-orange-100' },
+                   { label: 'Emotional Balance', key: 'emotional', color: 'accent-emerald-500', bg: 'bg-emerald-100' },
+                   { label: 'Social Battery', key: 'social', color: 'accent-cyan-500', bg: 'bg-cyan-100' },
                  ].map(attr => (
-                   <div key={attr.key} className="space-y-3 bg-black/20 p-5 rounded-2xl border border-white/5">
-                      <div className="flex justify-between items-center text-sm font-medium text-white/80">
-                         <span className="flex items-center"><attr.icon className="w-4 h-4 mr-2 opacity-50"/> {attr.label}</span>
-                         <span className="text-xl font-bold">{core[attr.key]}</span>
+                   <div key={attr.key} className="relative">
+                      <div className="flex justify-between items-end mb-3">
+                         <span className="font-semibold text-slate-700 text-sm tracking-wide">{attr.label}</span>
+                         <span className={`text-sm font-bold w-8 h-8 flex items-center justify-center rounded-full ${attr.bg} text-slate-700`}>
+                           {core[attr.key]}
+                         </span>
                       </div>
                       <input 
                         type="range" min="1" max="10" step="1"
                         value={core[attr.key]}
                         onChange={(e) => updateCore(attr.key, e.target.value)}
-                        className={`w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer ${attr.colors}`}
+                        className={`w-full h-3 bg-slate-100 rounded-lg appearance-none cursor-pointer ${attr.color} shadow-inner`}
                       />
-                      <div className="flex justify-between text-[10px] text-white/40 uppercase tracking-widest">
-                         <span>Low</span>
-                         <span>High</span>
-                      </div>
                    </div>
                  ))}
-              </div>
-           </section>
+               </div>
+            </div>
+        </div>
 
-           {/* Section 2: Mind Dump */}
-           <section>
-              <h3 className="text-xl font-medium mb-4 flex items-center text-white/90">
-                <MessageSquare className="mr-3 w-5 h-5 opacity-70" /> Free-Flowing Thoughts
-              </h3>
-              <p className="text-sm text-white/50 mb-4 pl-8">Pour out whatever is on your mind. We analyze the sentiment to tailor your day.</p>
-              <textarea 
-                 rows="4"
-                 placeholder="I feel..."
-                 value={thoughtDump}
-                 onChange={(e) => setThoughtDump(e.target.value)}
-                 className="w-full bg-black/20 border border-white/10 rounded-2xl p-5 text-white placeholder-white/30 focus:ring-2 focus:ring-white/30 outline-none resize-none transition-all"
-              />
-           </section>
+        {/* ---> RIGHT COLUMN (Span 4) <--- */}
+        <div className="lg:col-span-4 flex flex-col gap-6">
+            
+            {/* Sleep Summary (Card Style) */}
+            <div className="bg-gradient-to-br from-indigo-50 to-blue-50 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] p-8 flex flex-col justify-center items-center text-center">
+               <Moon className="w-10 h-10 text-indigo-400 mb-4" />
+               <h4 className="text-slate-600 font-medium mb-1 tracking-wide">Sleep Quality</h4>
+               <div className="flex items-baseline justify-center mb-6">
+                  <span className="text-5xl font-bold text-indigo-900 tracking-tighter">{secondary.sleep}</span>
+                  <span className="text-lg font-medium text-indigo-400 ml-1">hrs</span>
+               </div>
+               <input type="range" min="0" max="14" step="0.5" value={secondary.sleep} onChange={e => updateSec('sleep', parseFloat(e.target.value))}
+                  className="w-full h-2 bg-indigo-200/50 rounded-lg appearance-none accent-indigo-500 cursor-pointer" />
+            </div>
 
-           {/* Section 3: Contextual Layers (Secondary) */}
-           <section>
-              <h3 className="text-xl font-medium mb-6 flex items-center text-white/90">
-                <Activity className="mr-3 w-5 h-5 opacity-70" /> Contextual Layers
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 
-                 {/* Sleep & Work */}
-                 <div className="space-y-6 bg-black/20 p-6 rounded-2xl border border-white/5">
-                    <div>
-                      <label className="flex items-center justify-between text-sm text-white/70 mb-3">
-                         <span className="flex items-center"><Moon className="w-4 h-4 mr-2"/> Sleep (Hours)</span>
-                         <span className="font-bold text-indigo-300">{secondary.sleep}h</span>
-                      </label>
-                      <input type="range" min="0" max="16" step="0.5" value={secondary.sleep} onChange={e => updateSec('sleep', parseFloat(e.target.value))}
-                        className="w-full h-1.5 bg-white/10 rounded-lg appearance-none accent-indigo-400" />
-                    </div>
-                    <div>
-                      <label className="flex items-center justify-between text-sm text-white/70 mb-3">
-                         <span className="flex items-center"><Briefcase className="w-4 h-4 mr-2"/> Work (Hours)</span>
-                         <span className="font-bold text-amber-300">{secondary.workHours}h</span>
-                      </label>
-                      <input type="range" min="0" max="18" step="0.5" value={secondary.workHours} onChange={e => updateSec('workHours', parseFloat(e.target.value))}
-                        className="w-full h-1.5 bg-white/10 rounded-lg appearance-none accent-amber-400" />
-                    </div>
-                 </div>
+            {/* Daily Context (Diet & Workout & Work) */}
+            <div className="bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] p-8 flex-1">
+                <h4 className="text-indigo-900 font-semibold mb-6 flex items-center">
+                   <Coffee className="w-5 h-5 mr-3 text-amber-500" /> Daily Care
+                </h4>
 
-                 {/* Workout & Diet Buttons */}
-                 <div className="space-y-6 bg-black/20 p-6 rounded-2xl border border-white/5">
-                    <div>
-                       <span className="text-sm text-white/70 mb-3 block flex items-center"><Zap className="w-4 h-4 mr-2"/> Movement</span>
-                       <div className="flex flex-wrap gap-2">
-                         {WORKOUT_TYPES.map(t => (
-                           <button key={t} type="button" onClick={() => updateSec('workout', {...secondary.workout, type: t})}
-                            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors
-                              ${secondary.workout.type === t ? 'bg-orange-500/30 border-orange-400 text-orange-200' : 'border-white/20 text-white/50 hover:bg-white/5'}`}>
-                             {t}
-                           </button>
-                         ))}
-                       </div>
-                    </div>
-                    <div>
-                       <span className="text-sm text-white/70 mb-3 block flex items-center"><Salad className="w-4 h-4 mr-2"/> Diet Quality</span>
-                       <div className="flex flex-wrap gap-2">
-                         {DIET_TYPES.map(t => (
-                           <button key={t} type="button" onClick={() => updateSec('diet', {...secondary.diet, type: t})}
-                            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors
-                              ${secondary.diet.type === t ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : 'border-white/20 text-white/50 hover:bg-white/5'}`}>
-                             {t}
-                           </button>
-                         ))}
-                       </div>
-                    </div>
-                 </div>
-
-                 {/* Social Toggle */}
-                 <div className="bg-black/20 p-6 rounded-2xl border border-white/5 md:col-span-2">
-                     <span className="text-sm text-white/70 mb-3 block flex items-center"><Users className="w-4 h-4 mr-2"/> Social Interactions</span>
+                <div className="space-y-6">
+                   {/* Movement */}
+                   <div>
+                     <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-3">Movement</span>
                      <div className="flex flex-wrap gap-2">
-                         {SOCIAL_TYPES.map(t => {
-                           const isSel = secondary.social.includes(t);
-                           return (
-                             <button key={t} type="button" onClick={() => {
-                               const arr = isSel ? secondary.social.filter(x => x !== t) : [...secondary.social, t];
-                               updateSec('social', arr);
-                             }}
-                              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors
-                                ${isSel ? 'bg-cyan-500/30 border-cyan-400 text-cyan-200' : 'border-white/20 text-white/50 hover:bg-white/5'}`}>
-                               {t}
-                             </button>
-                           )
-                         })}
+                       {WORKOUT_TYPES.map(t => (
+                         <button key={t} type="button" onClick={() => updateSec('workout', {...secondary.workout, type: t})}
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                            secondary.workout.type === t ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200'
+                          }`}>
+                           {t}
+                         </button>
+                       ))}
                      </div>
-                 </div>
-              </div>
+                   </div>
 
-           </section>
+                   {/* Nourishment */}
+                   <div>
+                     <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-3">Nourishment</span>
+                     <div className="flex flex-wrap gap-2">
+                       {DIET_TYPES.map(t => (
+                         <button key={t} type="button" onClick={() => updateSec('diet', {...secondary.diet, type: t})}
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                            secondary.diet.type === t ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200'
+                          }`}>
+                           {t}
+                         </button>
+                       ))}
+                     </div>
+                   </div>
 
-           {/* Submit Button */}
-           <div className="pt-8 border-t border-white/10 flex justify-end">
-              <motion.button 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                className="px-8 py-4 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 rounded-full font-bold text-white shadow-[0_0_20px_rgba(255,255,255,0.1)] flex items-center transition-all"
-              >
-                Synthesize My State <ChevronRight className="ml-2 w-5 h-5" />
-              </motion.button>
-           </div>
-           
+                   {/* Work Hours minimal input */}
+                   <div className="pt-2">
+                     <div className="flex justify-between items-center mb-2">
+                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block">Work Hours</span>
+                        <span className="font-bold text-slate-600">{secondary.workHours}h</span>
+                     </div>
+                     <input type="range" min="0" max="16" step="0.5" value={secondary.workHours} onChange={e => updateSec('workHours', parseFloat(e.target.value))}
+                        className="w-full h-2 bg-slate-100 rounded-lg appearance-none accent-slate-400" />
+                   </div>
+                </div>
+            </div>
+
+            {/* Glowing Submit Button */}
+            <motion.button 
+               whileHover={{ scale: 1.02 }}
+               whileTap={{ scale: 0.98 }}
+               type="submit"
+               className="w-full bg-slate-900 text-white rounded-[2rem] p-6 shadow-xl shadow-slate-900/20 flex flex-col items-center justify-center transition-all hover:bg-slate-800"
+            >
+               <span className="text-lg font-bold tracking-wide flex items-center">
+                 Review My Day <BrainCircuit className="ml-2 w-5 h-5 opacity-80" />
+               </span>
+               <span className="text-xs text-slate-400 font-medium mt-1">Generate your personalized care plan</span>
+            </motion.button>
+
         </div>
       </form>
     </motion.div>
