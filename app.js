@@ -1,16 +1,33 @@
 /**
  * app.js
- * Handles UI interactions and DOM updates.
+ * Handles UI interactions, Welcome logic, Audio, and DOM updates.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     
-    const form = document.getElementById('attribute-form');
+    // --- Iteration 5: Zen Welcome Logic ---
+    const bodyContainer = document.getElementById('body-container');
+    const zenOverlay = document.getElementById('zen-overlay');
+    const mainContent = document.getElementById('main-content');
+    const zenCaption = document.getElementById('zen-caption');
+    const btnProceed = document.getElementById('btn-proceed');
+    const breatheText = document.getElementById('breathe-text');
     
-    const moodInput = document.getElementById('input-mood');
-    const physicalInput = document.getElementById('input-physical');
-    const emotionalInput = document.getElementById('input-emotional');
-    const socialInput = document.getElementById('input-social');
+    // Carousel
+    const backgrounds = [
+        document.getElementById('bg-1'),
+        document.getElementById('bg-2'),
+        document.getElementById('bg-3')
+    ];
+    let currentBg = 0;
+    
+    // Audio Context (Late init due to browser policies)
+    let audioCtx = null;
+
+    // --- Core Form Elements ---
+    const form = document.getElementById('attribute-form');
+    const btnCalculate = document.getElementById('btn-calculate');
+    const ratingGroups = document.querySelectorAll('.rating-group');
 
     const scoreValueEl = document.getElementById('score-value');
     const scoreCircleEl = document.getElementById('score-circle');
@@ -37,21 +54,162 @@ document.addEventListener('DOMContentLoaded', () => {
     const planFocus = document.getElementById('plan-focus');
     const planActivities = document.getElementById('plan-activities');
 
-    // Handle initial form submission
+    // --- Zen Welcome Implementation ---
+    function initZenWelcome() {
+        // Carousel logic (fade every 6s)
+        setInterval(() => {
+            backgrounds[currentBg].classList.remove('active');
+            currentBg = (currentBg + 1) % backgrounds.length;
+            backgrounds[currentBg].classList.add('active');
+        }, 6000);
+
+        // Web Audio Chime logic
+        function playChime(frequency, duration) {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency; // e.g., 432 Hz for calming effect
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 1); // Fade in
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration); // Fade out
+            
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        // Breathing Visual/Audio logic (8 second cycle matching CSS)
+        // Note: CSS animation handles visual scaling. We'll handle text & sound here.
+        let isFocusing = true;
+        
+        // Setup clicking anywhere to initialize audio context
+        const enableAudio = () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Play first chime and start breathing intervals
+                playChime(396, 4); // Root frequency
+                breatheText.innerText = "Inhale...";
+                
+                setInterval(() => {
+                    isFocusing = !isFocusing;
+                    if (isFocusing) {
+                        breatheText.innerText = "Inhale...";
+                        playChime(396, 4); // Rise
+                    } else {
+                        breatheText.innerText = "Exhale...";
+                        playChime(285, 4); // Fall
+                    }
+                }, 4000); // 4 seconds in, 4 out. Matches CSS 8s cycle.
+                
+                document.removeEventListener('click', enableAudio);
+            }
+        };
+        document.addEventListener('click', enableAudio);
+
+        // Caption animation progressive typing
+        const text = "Getting better. One step. One breath. One moment at time. Everyday.";
+        zenCaption.classList.remove('opacity-0');
+        zenCaption.classList.add('animate-fadeIn');
+        let i = 0;
+        
+        // Wait 2 seconds before starting type animation
+        setTimeout(() => {
+            const typer = setInterval(() => {
+                if (i < text.length) {
+                    zenCaption.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typer);
+                    // Fade in proceed button 1.5 seconds after text finishes
+                    setTimeout(() => {
+                        btnProceed.classList.remove('opacity-0', 'pointer-events-none');
+                        btnProceed.classList.add('opacity-100');
+                    }, 1500);
+                }
+            }, 50); // Speed of typing
+        }, 2000);
+
+        // Transition to main app
+        btnProceed.addEventListener('click', () => {
+            zenOverlay.classList.add('opacity-0');
+            setTimeout(() => {
+                zenOverlay.classList.add('hidden');
+                bodyContainer.classList.remove('overflow-hidden');
+                mainContent.classList.remove('h-0', 'overflow-hidden', 'opacity-0');
+                mainContent.classList.add('opacity-100');
+            }, 1000); // Wait for fade out
+        });
+    }
+
+    // --- Input Form Revamp Implementation ---
+    function init10PointScale() {
+        const colorScale = [
+            'bg-red-500 hover:bg-red-400',       // 1
+            'bg-orange-500 hover:bg-orange-400', // 2
+            'bg-amber-500 hover:bg-amber-400',   // 3
+            'bg-yellow-500 hover:bg-yellow-400', // 4
+            'bg-yellow-400 hover:bg-yellow-300', // 5
+            'bg-lime-500 hover:bg-lime-400',     // 6
+            'bg-green-500 hover:bg-green-400',   // 7
+            'bg-emerald-500 hover:bg-emerald-400',// 8
+            'bg-teal-500 hover:bg-teal-400',     // 9
+            'bg-cyan-500 hover:bg-cyan-400'      // 10
+        ];
+
+        let selectedInputs = { mood: false, physical: false, emotional: false, social: false };
+
+        ratingGroups.forEach(group => {
+            const targetAttr = group.getAttribute('data-target');
+            
+            for (let value = 1; value <= 10; value++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                // Base classes
+                btn.className = `rating-btn flex-1 h-10 md:h-12 rounded opacity-50 text-white font-bold text-sm border-2 border-transparent ${colorScale[value-1]}`;
+                btn.innerText = value;
+                
+                btn.addEventListener('click', () => {
+                    // Reset all in this group
+                    group.querySelectorAll('button').forEach(b => {
+                        b.classList.remove('selected', 'opacity-100');
+                        b.classList.add('opacity-50');
+                    });
+                    
+                    // Activate this one
+                    btn.classList.add('selected', 'opacity-100');
+                    btn.classList.remove('opacity-50');
+                    
+                    // Update State directly
+                    State.attributes[targetAttr] = value;
+                    selectedInputs[targetAttr] = true;
+                    
+                    // Check if all answered to enable button
+                    if (Object.values(selectedInputs).every(v => v === true)) {
+                        btnCalculate.disabled = false;
+                        btnCalculate.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+                
+                group.appendChild(btn);
+            }
+        });
+    }
+
+    // Initialize both
+    initZenWelcome();
+    init10PointScale();
+
+    // Handle Check-in form submission
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        // 1. Update State
-        State.attributes.mood = parseInt(moodInput.value, 10);
-        State.attributes.physical = parseInt(physicalInput.value, 10);
-        State.attributes.emotional = parseInt(emotionalInput.value, 10);
-        State.attributes.social = parseInt(socialInput.value, 10);
-
-        // 2. Calculate using Core Logic (assuming calculateAatralScore is global from core.js)
-        // Note: For V1, we modified core.js slightly or assume calculateAatralScore is accessible.
-        // We ensure functions in core.js don't just run on load if we want to reuse them, 
-        // but for now we'll just replicate the calculation here OR modify core.js so it exports to window.
-        // Let's use the function directly.
+        // 2. Calculate using Core Logic
         
         if (typeof calculateAatralScore === 'function') {
             State.aatralScore = calculateAatralScore(State.attributes);
