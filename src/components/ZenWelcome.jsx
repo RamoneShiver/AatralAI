@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 // BACKGROUND IMAGES
 // ─────────────────────────────────────────────────────────────────
 const BG_IMAGES = [
-  '/assets/images/soothing_sunlight_1_1773562711345.png',
-  '/assets/images/soothing_sunlight_2_1773562744339.png',
-  '/assets/images/soothing_sunlight_3_1773562772342.png',
+  '/montage/slide1.png',
+  '/montage/slide2.png',
+  '/montage/slide3.png',
 ];
 
 // ─────────────────────────────────────────────────────────────────
@@ -249,7 +249,7 @@ export default function ZenWelcome({ onComplete }) {
       </div>
 
       {/* ── MAIN CONTENT ── */}
-      <div className="relative z-20 flex flex-col items-center text-center px-6 max-w-2xl">
+      <div className="relative z-20 flex flex-col items-center text-center px-6 max-w-2xl w-full" style={{ gap: '0' }}>
 
         {/* LOGO + TITLE */}
         <AnimatePresence>
@@ -258,12 +258,12 @@ export default function ZenWelcome({ onComplete }) {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, ease: 'easeOut' }}
-              className="mb-8"
+              className="mb-6"
             >
               {/* Logo mark */}
-              <div className="flex justify-center mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg">
-                  <svg viewBox="0 0 40 40" fill="none" className="w-10 h-10">
+              <div className="flex justify-center mb-3">
+                <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg">
+                  <svg viewBox="0 0 40 40" fill="none" className="w-9 h-9">
                     <circle cx="20" cy="20" r="18" stroke="white" strokeWidth="1.5" strokeOpacity="0.6" />
                     <path d="M12 22 Q20 10 28 22 Q20 30 12 22Z" fill="white" fillOpacity="0.85" />
                   </svg>
@@ -283,7 +283,7 @@ export default function ZenWelcome({ onComplete }) {
               initial={{ opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, ease: 'easeOut' }}
-              className="relative flex items-center justify-center mb-8"
+              className="relative flex items-center justify-center mb-5"
             >
               {/* Outer pulse ring */}
               <motion.div
@@ -292,7 +292,7 @@ export default function ZenWelcome({ onComplete }) {
                   : { scale: 1.0, opacity: 0.08 }
                 }
                 transition={{ duration: 4, ease: 'easeInOut' }}
-                className="absolute w-20 h-20 rounded-full bg-white"
+                className="absolute w-16 h-16 rounded-full bg-white"
               />
               {/* Inner orb */}
               <motion.div
@@ -301,9 +301,9 @@ export default function ZenWelcome({ onComplete }) {
                   : { scale: 0.75, backgroundColor: 'rgba(255,255,255,0.2)' }
                 }
                 transition={{ duration: 4, ease: 'easeInOut' }}
-                className="w-14 h-14 rounded-full relative flex items-center justify-center"
+                className="w-12 h-12 rounded-full relative flex items-center justify-center"
               >
-                <span className="text-white text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
+                <span className="text-white text-[9px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
                   {phase === 'inhale' ? 'Breathe In' : 'Breathe Out'}
                 </span>
               </motion.div>
@@ -318,7 +318,7 @@ export default function ZenWelcome({ onComplete }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6 }}
-              className="text-white/90 text-lg md:text-xl font-light leading-relaxed drop-shadow min-h-[3rem] mb-8"
+              className="text-white/90 text-lg md:text-xl font-light leading-relaxed drop-shadow min-h-[3rem] mb-6"
             >
               {CAPTION_WORDS.slice(0, captionWord).map((word, i) => (
                 <motion.span
