@@ -1,101 +1,92 @@
-import React, { useState, useEffect } from 'react';
-import ZenWelcome from './components/ZenWelcome';
-import PrimaryCheckin from './components/PrimaryCheckin';
-import ThoughtDump from './components/ThoughtDump';
-import SecondaryCheckin from './components/SecondaryCheckin';
-import ResultsDashboard from './components/ResultsDashboard';
+import React, { useState, useRef, useEffect } from 'react';
+import UnifiedCheckin from './components/UnifiedCheckin';
+import UnifiedResults from './components/UnifiedResults';
+import BackgroundMontage from './components/BackgroundMontage';
 import { calculateAatralScore, analyzeStateAndPropensity, getSmartSuggestions, generatePlans } from './logic/coreLogic';
 
 function App() {
-  const [phase, setPhase] = useState('ZEN'); // ZEN, PRIMARY, THOUGHT, SECONDARY, RESULTS
-  
-  const [attributes, setAttributes] = useState({
-    mood: null,
-    physical: null,
-    emotional: null,
-    social: null
-  });
-  const [score, setScore] = useState(null);
-  
-  const [thoughtDump, setThoughtDump] = useState("");
-  
-  const [secondaryAttributes, setSecondaryAttributes] = useState({
-    demographics: null,
-    moodKeywords: [],
-    workout: null,
-    painLevel: null,
-    diet: null,
-    sleep: null,
-    social: null,
-    workHours: null,
-    triggers: [],
-    support: []
-  });
+  const [phase, setPhase] = useState('CHECKIN'); // CHECKIN, RESULTS
+  const [resultsData, setResultsData] = useState(null);
+  const audioCtxRef = useRef(null);
 
-  const [analysis, setAnalysis] = useState(null);
-  const [suggestions, setSuggestions] = useState([]);
-  const [plans, setPlans] = useState(null);
+  // Background Chime Logic for "Sage-like" feel during Checkin
+  const playPulse = () => {
+    if (!audioCtxRef.current) return;
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') ctx.resume();
 
-  const handleZenComplete = () => {
-    setPhase('PRIMARY');
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    
+    // 432Hz - Healing frequency base
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(432, ctx.currentTime);
+    
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 2); // very soft
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 8);
+    
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 8);
   };
 
-  const handlePrimaryComplete = (primaryData) => {
-    setAttributes(primaryData);
-    const newScore = calculateAatralScore(primaryData);
-    setScore(newScore);
-    setPhase('THOUGHT');
+  useEffect(() => {
+    let interval;
+    if (phase === 'CHECKIN' && audioCtxRef.current) {
+       interval = setInterval(playPulse, 8000);
+    }
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  const handleInteractionStart = () => {
+    if (!audioCtxRef.current) {
+       const Ctx = window.AudioContext || window.webkitAudioContext;
+       audioCtxRef.current = new Ctx();
+       playPulse();
+    }
   };
 
-  const handleThoughtComplete = (text) => {
-    setThoughtDump(text);
-    setPhase('SECONDARY');
-  };
+  const handleCompleteCheckin = (data) => {
+    const { core, thoughtDump, secondary } = data;
+    
+    const score = calculateAatralScore(core);
+    const analysis = analyzeStateAndPropensity(score, thoughtDump, secondary);
+    const suggestions = getSmartSuggestions(analysis.state, secondary);
+    const plans = generatePlans(suggestions, secondary);
 
-  const handleSecondaryComplete = (secondaryData) => {
-    setSecondaryAttributes(secondaryData);
-    
-    // Final Calculation combining everything
-    const newAnalysis = analyzeStateAndPropensity(score, thoughtDump, secondaryData);
-    setAnalysis(newAnalysis);
-    
-    const newSuggestions = getSmartSuggestions(newAnalysis.state, secondaryData);
-    setSuggestions(newSuggestions);
-    
-    const newPlans = generatePlans(newSuggestions, secondaryData);
-    setPlans(newPlans);
-
+    setResultsData({ score, analysis, suggestions, plans });
     setPhase('RESULTS');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReset = () => {
+    setResultsData(null);
+    setPhase('CHECKIN');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="bg-slate-900 text-gray-200 font-sans min-h-screen">
-      {phase === 'ZEN' && <ZenWelcome onComplete={handleZenComplete} />}
+    <div 
+      className="relative min-h-screen text-gray-100 font-sans overflow-x-hidden selection:bg-white/30"
+      onClick={handleInteractionStart} // Initialize audio on first click anywhere
+    >
+      <BackgroundMontage />
       
-      {phase !== 'ZEN' && (
-        <header className="bg-slate-800 shadow-lg py-4 border-b border-slate-700">
-          <div className="max-w-6xl mx-auto px-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-emerald-400">
-              AatralAI
-            </h1>
-            <nav>
-              <span className="text-sm text-gray-400">v0.2 - Beta</span>
-            </nav>
-          </div>
-        </header>
-      )}
+      {/* Minimal Header */}
+      <header className="relative z-20 w-full pt-8 pb-4 flex justify-center pointer-events-none">
+         <h1 className="text-3xl font-light tracking-widest text-white/90 drop-shadow-md">
+           AATRAL<span className="font-bold">AI</span>
+         </h1>
+      </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
-        {phase === 'PRIMARY' && <PrimaryCheckin onComplete={handlePrimaryComplete} />}
-        {phase === 'THOUGHT' && <ThoughtDump score={score} onComplete={handleThoughtComplete} />}
-        {phase === 'SECONDARY' && <SecondaryCheckin onComplete={handleSecondaryComplete} />}
-        {phase === 'RESULTS' && (
-          <ResultsDashboard 
-            score={score} 
-            analysis={analysis} 
-            suggestions={suggestions} 
-            plans={plans} 
-          />
+      <main className="relative z-10 w-full min-h-[calc(100vh-100px)] flex flex-col items-center justify-start px-4 pb-24">
+        {phase === 'CHECKIN' ? (
+          <UnifiedCheckin onComplete={handleCompleteCheckin} />
+        ) : (
+          <UnifiedResults data={resultsData} onReset={handleReset} />
         )}
       </main>
     </div>
