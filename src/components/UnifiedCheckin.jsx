@@ -8,6 +8,13 @@ import {
 const WORKOUT_TYPES = ['Yoga', 'Cardio', 'Weights', 'Rest'];
 const DIET_TYPES = ['Nourishing', 'Heavy', 'Light', 'Fast Food'];
 
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning, Ram.';
+  if (h < 17) return 'Good afternoon, Ram.';
+  return 'Good evening, Ram.';
+}
+
 export default function UnifiedCheckin({ onComplete }) {
   // --- STATE ---
   const [core, setCore] = useState({ mood: 5, physical: 5, emotional: 5, social: 5 });
@@ -49,7 +56,7 @@ export default function UnifiedCheckin({ onComplete }) {
                 <div className="absolute top-0 right-0 w-64 h-64 bg-pink-100 mix-blend-multiply rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity" />
                 
                 <h2 className="text-3xl md:text-4xl font-semibold text-slate-800 tracking-tight mb-2">
-                  Good morning, dear.
+                  {getGreeting()}
                 </h2>
                 <p className="text-slate-500 text-lg mb-8 font-medium">
                   I'm so glad you're here. Let's take a gentle moment together. Pour your heart out—I'm listening just to you.
@@ -68,6 +75,10 @@ export default function UnifiedCheckin({ onComplete }) {
                      <span className="text-sm font-semibold">Safe Space</span>
                   </div>
                 </div>
+                <p className="mt-3 text-xs text-slate-400 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 mr-1.5 text-slate-300 flex-shrink-0"><path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clipRule="evenodd" /></svg>
+                  Don't worry. All your thoughts are privately and securely stored and managed.
+                </p>
             </div>
 
             {/* Core Resonance Sliders */}
