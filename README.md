@@ -1,16 +1,46 @@
-# React + Vite
+# AatralAI 🧠✨
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A mental health enhancer web app that captures user's mood, physical, emotional, and social attributes. It analyzes their state and propensity, tailoring smart suggestions with reminders to assist with enhancement. It promotes the ongoing sustainability of better mental health, building daily and weekly reports with tied-in suggestions.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Live Demo
+**[https://aatralai.vercel.app](https://aatralai.vercel.app)**
 
-## React Compiler
+## 🛠 Tech Stack
+- **Framework:** React + Vite
+- **Styling:** Tailwind CSS + UI components
+- **Hosting:** Vercel
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 💼 Product Management Workflow
+This repository is the central hub for tracking the progress and development of AatralAI.
 
-## Expanding the ESLint configuration
+### 1. Issues & Feature Requests
+* All bugs, enhancements, and tasks are tracked in the **[Issues](https://github.com/RamoneShiver/AatralAI/issues)** tab.
+* Start every new piece of work with an Issue to define the scope and requirements before writing code.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 2. Kanban Board (GitHub Projects)
+* Code tasks are organized in a **GitHub Project** board (Backlog ➡️ In Progress ➡️ In Review ➡️ Done) so we always know the state of the app at a high level.
+
+### 3. Branches & Pull Requests (PRs)
+* No work is committed directly to `main` instantly. Instead, work is done on feature branches (e.g., `feature/dashboard-improvements`) and merged to `main` via **Pull Requests**.
+* Pull requests provide an exact summary of the code changes, allowing the Product Management and Engineering teams to review, discuss, and request changes before anything goes live.
+
+### 4. Vercel Preview Deployments
+* **Important:** This repository is hooked up to Vercel (or will be shortly via the Vercel dashboard). 
+* Whenever a new Pull Request is opened, Vercel automatically creates a unique **Preview URL** for that exact branch so you can play with the new features *before* they affect the live `aatralai.vercel.app` site used by users.
+
+---
+
+## 💻 Local Development
+To run this project locally on your machine:
+
+```bash
+# Install dependencies
+npm install
+
+# Start the local development server
+npm run dev
+```
+
+*Built with ♥ for Mental Health Awareness.*
